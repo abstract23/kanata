@@ -1,0 +1,157 @@
+;; defsrc is still necessary
+(defcfg
+  process-unmapped-keys yes
+)
+
+
+(defsrc
+esc          
+grv           
+tab       q      w    e      r      t       y     u      i     o      p       [      ]       \         
+caps      a      s    d      f      g       h     j      k     l      ;       '          enter        
+lsft      z      x    c      v      b       n     m      ,     .      /                   rsft        
+lctl      lmet   lalt             spc                  ralt        rmet                   rctl      
+)
+
+;; -----------------------
+;; Globals / variables
+;; -----------------------
+
+(defvar
+  tap-time 200
+  hold-time 300
+  hold-time-faster 220
+)
+
+;; -----------------------
+;; Aliases & helpers (top-level)
+;; -----------------------
+
+(defalias
+    vb (layer-switch vimbase)
+    bs (layer-switch base)
+    v1 (layer-while-held vim1)
+    vn (layer-switch vimnav)
+    nhr (layer-switch noHomerow)
+    bsn (layer-while-held basenav)
+    nbl (layer-while-held numbol)
+)
+
+(defalias
+  a (tap-hold $tap-time $hold-time a lmet)
+  s (tap-hold $tap-time $hold-time s lsft)
+  d (tap-hold $tap-time $hold-time d lctl)
+  f (tap-hold $tap-time $hold-time f lalt)
+  j (tap-hold $tap-time $hold-time j ralt)
+  k (tap-hold $tap-time $hold-time k rctl)
+  l (tap-hold $tap-time $hold-time l rsft)
+  ; (tap-hold $tap-time $hold-time ; rmet)
+  rsbs (tap-hold $tap-time $hold-time-faster @bs rshift)
+  rsvb (tap-hold $tap-time $hold-time-faster @vb rshift)
+  ravb (tap-hold $tap-time $hold-time-faster @vb ralt)
+  ravn (tap-hold $tap-time $hold-time-faster @vn ralt)
+  ranhr (tap-hold $tap-time $hold-time-faster @nhr ralt)
+  rabs (tap-hold $tap-time $hold-time-faster @bs ralt)
+  spcbsn (tap-hold $tap-time $hold-time spc @bsn)
+  spcv1 (tap-hold $tap-time $hold-time spc @v1)
+  undonbl (tap-hold $tap-time $hold-time C-z @nbl)
+  escnbl (tap-hold $tap-time $hold-time esc @nbl)
+  
+)
+
+
+(defalias
+  c (tap-hold $tap-time $hold-time c (macro C-c))
+  x (tap-hold $tap-time $hold-time x (macro C-x))
+  v (tap-hold $tap-time $hold-time v (macro C-v))
+  h (tap-hold $tap-time $hold-time h (macro C-s))
+)
+
+
+;; -----------------------
+;; Layer base (option 1: base) -> base layer for os use, made with windows 11 in mind
+;; -----------------------
+
+(deflayer base
+esc          
+grv           
+tab       q      w    e      r      t       y     u      i     o      p       [      ]       \         
+@undonbl      @a      @s    @d      @f      g       @h     @j      @k     @l      @;       '          enter        
+lsft      z      @x    @c      @v      b       n     m      ,     .      /                   @rsvb       
+lctl      lmet   lalt             @spcbsn                 @ranhr        rmet                   rctl 
+)
+
+
+(deflayer noHomerow
+esc          
+grv           
+tab       q      w    e      r      t       y     u      i     o      p       [      ]       \         
+@undonbl      a      s    d      f      g       h     j      k     l      ;       '          enter        
+lsft      z      @x    @c      @v      b       n     m      ,     .      /                   @rsvb       
+lctl      lmet   lalt             @spcbsn                 @rabs        rmet                   rctl 
+)
+
+;; -----------------------
+;; Layer base (option 2: vim) -> base layer for vim use, nvim specifically _ rshift switch tap
+;; -----------------------
+
+(deflayer vimbase
+esc          
+grv           
+tab       q      w    e      r      t       y     u      i     o      p       [      ]       \         
+@escnbl      @a     @s    @d      @f      g       h     j      k     l      ;       '          enter        
+lsft      z      @x    @c      @v      b       n     m      ,     .      /                   @rsbs       
+lctl      lmet   lalt             @spcv1                  @ravn        rmet                   rctl 
+)
+
+
+(deflayer vimnav
+esc          
+grv           
+tab       q      w    e      r      t       y     u      i     o      p       [      ]       \         
+@escnbl      @a      @s    @d      @f      g       h     j      k     l      ;       '          enter        
+lsft      z      @x    @c      @v      b       n     m      ,     .      /                   @rsbs       
+lctl      lmet   lalt             @spcbsn                  @ravb        rmet                   rctl 
+)
+
+;; -----------------------
+;; Layer nav -> works best for base layer option base, space switch while held
+;; -----------------------
+
+(deflayer basenav
+C-S-esc        
+_              
+_       _      _    _      _      _       _     home pgdn pgup end    _      _    _          
+C-S-z       _   C-s   del   bspc    _     left  down   up  right    enter  bspc     del        
+_       _     C-x   C-c   C-v     C-b   C-S-b     _      _     _      _                  _        
+_       _      _             _                                      _      _           _     
+)
+
+;; -----------------------
+;; Layer 1 -> for vim use (nvim), space switch while held
+;; -----------------------
+
+(deflayer vim1
+_        
+_            
+_       _      _    _      _      _       _     S-2     min     S-min      S-8      _      _    _          
+C-r       C-u      S-lbrc    [      S-9      C-d       S-6   C-b   C-f    S-4   S-;      S-5           _        
+_           _      _    _      _      _           S-0        ]       S-rbrc         _      _            _        
+_       _      _             _                                      _      _           _       
+
+)
+
+
+;; -----------------------
+;; Layer number symbols -> works with all layers, space switch while held
+;; -----------------------
+
+(deflayer numbol
+_        
+_            
+_       _      _    _      _      _       _     _      _     _      _      _      _    _          
+_       1      2    3      4      5    6   7   8    9   0      _           _        
+_       _      _    _      _      _       _     _      _     _      _                  _        
+_       _      _             _                                      _      _           _       
+
+)
